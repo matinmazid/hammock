@@ -3,8 +3,8 @@ SANITIZER_FLAGS := -fsanitize=address,undefined -fno-omit-frame-pointer
 SRCDIR := src/
 OBJECTS := objects
 BIN := bin
-CPPFLAGS := $(shell pkg-config --cflags libcurl ncurses jansson) -I/usr/local/opt/llvm/include
-LDLIBS := $(shell pkg-config --libs libcurl ncurses jansson) -lmenu
+CPPFLAGS := $(shell pkg-config --cflags libcurl ncurses jansson openssl) -I/usr/local/opt/llvm/include
+LDLIBS := $(shell pkg-config --libs libcurl ncurses jansson openssl) -lmenu
 CC:=$(shell brew --prefix llvm)/bin/clang
 
 ifeq ($(SANITIZE),1)
@@ -49,7 +49,7 @@ log.o: $(SRCDIR)log.c $(SRCDIR)log.h
 	$(CC) $(CFLAGS) -c  $(SRCDIR)log.c -o $(OBJECTS)/log.o
 
 fileHandler.o: $(SRCDIR)fileHandler.c $(SRCDIR)fileHandler.h
-	$(CC) $(CFLAGS) $(CPPFLAGS) -c  $(SRCDIR)fileHandler.c -o $(OBJECTS)/fileHandler.o
+	$(CC)  $(CFLAGS) $(CPPFLAGS) -c  $(SRCDIR)fileHandler.c -o $(OBJECTS)/fileHandler.o
 
 clean:
 	rm -rf $(BIN)/* $(OBJECTS)/*

@@ -15,6 +15,7 @@
 #include <stdio.h>
 #include "util.h"
 #include "headerMenu.h"
+#include "fileHandler.h"
 #define ACTIVE_WINDOW (activeWindowPtr % 3)
 
 extern int doMenu();
@@ -81,6 +82,8 @@ WINDOW *drawChildWindow(int parentPtr)
 
 	// int lengthOfContent = strlen(parent.content);
 	int numberOfLines = calculateRequiredPadHeight(parent.content, childWidth) + 1;
+	log_info("calculated pad lines %d",numberOfLines);
+
 	// int numberOfLines = lengthOfContent / childWidth + 3; // +1 for the last line
 	WINDOW *child = newpad(numberOfLines, childWidth);
 
@@ -268,6 +271,9 @@ int main()
 	// start us  off by printting out a GET instructions
 	mvwprintw(windows[ACTIVE_WINDOW].boarderWindowRef, 1, 1, "%s", windows[ACTIVE_WINDOW].content);
 
+	// debug only 
+	windows[URL].content="https://www.google.com";
+
 	// eventLoop
 	while (true)
 	{
@@ -306,7 +312,7 @@ int main()
 			{
 			case ACTION_SAVE_FILE:
 				drawGetFileNameWindow(fileName);
-				// saveFile(windows[RIGHT].content,windows[LEFT].content, fileName);
+				saveFile(windows[LEFT].content, windows[RIGHT].content, methodNameList[restMethod_ptr],windows[URL].content,fileName);
 				break;
 			default:
 				break;
