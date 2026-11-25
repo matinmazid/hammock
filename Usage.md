@@ -2,11 +2,13 @@
 requires xterm compatibility
 TODO: document user how to check termcap
 
-###to run 
+### to run 
 ```
-<path/to/executable>/hammock
+<path/to/executable>/hammock [-f <file>]
 ```
 
+### args
+-f <file> : it will pick up that session file
 
 <CTRL-H> select header
 
