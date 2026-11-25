@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include <unistd.h>
 // #include <strings.h>
 #include <string.h>
 #ifndef __HAMMOCK_GUI_H
@@ -27,9 +28,37 @@ static int restMethod_ptr = 0;
 void destroy_win(WINDOW *local_win);
 void renderTextPadWindow(int aWindowPtr);
 void drawGetFileNameWindow(char * fileName);
+char* getArgRequestFile(int argc, char* argv[]);
 
 /**************** FUNCTIONS *****************/
 
+char * getArgRequestFile(int argc, char* argv[]){
+	int opt;
+	char * fileName=NULL;
+	while((opt=getopt(argc,argv, "f:"))!=-1)
+	{
+		switch(opt){
+			case 'f':
+				fileName=strdup(optarg);
+				log_info("file %s",fileName);
+				return fileName;
+			default:
+
+		}
+	}
+
+	if (fileName==NULL)
+	{
+
+		fileName = calloc(255, sizeof *fileName);
+		if (fileName == NULL)
+		{
+			log_error("failed to allocate memory to remember save file");
+		}
+		memcpy(fileName, "./hammock_request.json", strlen("./hammock_request.json"));
+	}
+	return fileName;
+}
 WINDOW *drawWindow(int yStart, int xStart, int numLines, int numCols)
 {
 
@@ -232,8 +261,9 @@ void destroy_win(WINDOW *local_win)
 }
 
 /****************************** MAIN **********************/
-int main()
+int main(int argc, char* argv[])
 {
+	
 	// set up logging
 	int ch;
 	initscr(); /* start curses mode 		*/
@@ -258,21 +288,16 @@ int main()
 	scrollok(windows[LEFT].boarderWindowRef, true);
 	scrollok(windows[URL].boarderWindowRef, true);
 
-	// int activeWindowPtr = 0;
-	// int restMethod_ptr = 0;
-	// zero out
-	char *fileName = calloc(255, sizeof *fileName);
+	// if -f is set use value else set default "hammock_request.json"
+	char* fileName;
+	fileName=getArgRequestFile(argc,argv);
 
-	if (fileName == NULL)
-	{
-		log_error("failed to allocate memory to remember save file");
-	}
-	memcpy(fileName, "./hammock_request.json", strlen("./hammock_request.json"));
 	// start us  off by printting out a GET instructions
 	mvwprintw(windows[ACTIVE_WINDOW].boarderWindowRef, 1, 1, "%s", windows[ACTIVE_WINDOW].content);
 
 	// debug only 
-	windows[URL].content="https://www.google.com";
+	//TODO -- if default hammock+file exists get the http from it
+	// windows[URL].content="https://www.google.com";
 
 	// eventLoop
 	while (true)
