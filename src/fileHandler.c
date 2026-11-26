@@ -1,9 +1,30 @@
 #include "fileHandler.h"
+#include "util.h"
+#include <jansson.h>
 #include <string.h>
 #include <openssl/evp.h>
 #include <string.h>
-bool saveFile (char *request, char *response, char *method, char* url, char *filePath) ;
+#include <sys/stat.h>
+#include <errno.h>
+
+
+
+// int loadFile(char* fileName, struct requestResults* );
 char* allocateForBase64(char *inputChar);
+
+int loadFile(char* fileName, struct requestResults*  requestResult)
+{
+    struct stat info;
+    if (stat(fileName,&info)==0)
+    {
+    //    readFile(fileName) ;
+    }
+    else if (errno==ENOENT) // no file create a empty one
+    {
+        return 1;
+    }
+   return 0; 
+}
 
 char * allocateForBase64(char* inputChar)
 {

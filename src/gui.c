@@ -8,46 +8,46 @@
 
 #include "webClient.h"
 #include <ctype.h>
-#include <curl/curl.h>
-#include <menu.h>
 #include "menu.h"
 #include <errno.h>
-#include <curses.h>
-#include <stdio.h>
 #include "util.h"
 #include "headerMenu.h"
 #include "fileHandler.h"
 #define ACTIVE_WINDOW (activeWindowPtr % 3)
 
 extern int doMenu();
-extern char *methodNameList[] ;
+extern char *methodNameList[];
 struct guiWindow windows[3];
 
 static int activeWindowPtr = 0;
 static int restMethod_ptr = 0;
 void destroy_win(WINDOW *local_win);
 void renderTextPadWindow(int aWindowPtr);
-void drawGetFileNameWindow(char * fileName);
-char* getArgRequestFile(int argc, char* argv[]);
+void drawGetFileNameWindow(char *fileName);
+char *getArgRequestFile(int argc, char *argv[]);
 
 /**************** FUNCTIONS *****************/
 
-char * getArgRequestFile(int argc, char* argv[]){
+char *getArgRequestFile(int argc, char *argv[])
+{
 	int opt;
-	char * fileName=NULL;
-	while((opt=getopt(argc,argv, "f:"))!=-1)
-	{
-		switch(opt){
-			case 'f':
-				fileName=strdup(optarg);
-				log_info("file %s",fileName);
-				return fileName;
-			default:
+	char *fileName = NULL;
 
-		}
+	while ((opt = getopt(argc, argv, "f:")) != -1)
+	{
+		switch (opt)
+		{
+		case 'f':
+			fileName = strdup(optarg);
+			log_info("file %s", fileName);
+			return fileName;
+		default:
+			break;
+
+		} // end switch
 	}
 
-	if (fileName==NULL)
+	if (fileName == NULL)
 	{
 
 		fileName = calloc(255, sizeof *fileName);
@@ -59,6 +59,7 @@ char * getArgRequestFile(int argc, char* argv[]){
 	}
 	return fileName;
 }
+
 WINDOW *drawWindow(int yStart, int xStart, int numLines, int numCols)
 {
 
@@ -111,7 +112,7 @@ WINDOW *drawChildWindow(int parentPtr)
 
 	// int lengthOfContent = strlen(parent.content);
 	int numberOfLines = calculateRequiredPadHeight(parent.content, childWidth) + 1;
-	log_info("calculated pad lines %d",numberOfLines);
+	log_info("calculated pad lines %d", numberOfLines);
 
 	// int numberOfLines = lengthOfContent / childWidth + 3; // +1 for the last line
 	WINDOW *child = newpad(numberOfLines, childWidth);
@@ -261,9 +262,9 @@ void destroy_win(WINDOW *local_win)
 }
 
 /****************************** MAIN **********************/
-int main(int argc, char* argv[])
+int main(int argc, char *argv[])
 {
-	
+
 	// set up logging
 	int ch;
 	initscr(); /* start curses mode 		*/
@@ -289,14 +290,13 @@ int main(int argc, char* argv[])
 	scrollok(windows[URL].boarderWindowRef, true);
 
 	// if -f is set use value else set default "hammock_request.json"
-	char* fileName;
-	fileName=getArgRequestFile(argc,argv);
-
+	char *fileName;
+	fileName = getArgRequestFile(argc, argv);
 	// start us  off by printting out a GET instructions
 	mvwprintw(windows[ACTIVE_WINDOW].boarderWindowRef, 1, 1, "%s", windows[ACTIVE_WINDOW].content);
 
-	// debug only 
-	//TODO -- if default hammock+file exists get the http from it
+	// debug only
+	// TODO -- if default hammock+file exists get the http from it
 	// windows[URL].content="https://www.google.com";
 
 	// eventLoop
@@ -332,12 +332,12 @@ int main(int argc, char* argv[])
 		{ //  ESC key for menu
 			log_debug("menu called");
 			int menuChoice = doMenu();
-			
+
 			switch (menuChoice)
 			{
 			case ACTION_SAVE_FILE:
 				drawGetFileNameWindow(fileName);
-				saveFile(windows[LEFT].content, windows[RIGHT].content, methodNameList[restMethod_ptr],windows[URL].content,fileName);
+				saveFile(windows[LEFT].content, windows[RIGHT].content, methodNameList[restMethod_ptr], windows[URL].content, fileName);
 				break;
 			default:
 				break;
@@ -384,6 +384,12 @@ int main(int argc, char* argv[])
 		{
 			activeWindowPtr++;
 		}
+		else if ((ch == CTRL('l')) || (ch == '\n' && ACTIVE_WINDOW == URL))
+		{
+			struct requestResults result;
+			loadFile(fileName, &result);
+			windows[URL].content="loading";
+		}
 		else if ((ch == CTRL('e')) || (ch == '\n' && ACTIVE_WINDOW == URL))
 		{
 			log_trace("Executing REST call: %s", windows[URL].content);
@@ -422,15 +428,11 @@ int main(int argc, char* argv[])
 
 void drawGetFileNameWindow(char *fileName)
 {
-	WINDOW *filePathWindow =NULL;
+	WINDOW *filePathWindow = NULL;
 	int ch = -1;
-	while ((ch = wgetch(filePathWindow)) 
-		!= '\n' 
-		&& ch != KEY_ENTER
-		&& ch != ESC
-	)
+	while ((ch = wgetch(filePathWindow)) != '\n' && ch != KEY_ENTER && ch != ESC)
 	{
-		if (filePathWindow !=NULL)
+		if (filePathWindow != NULL)
 			werase(filePathWindow);
 
 		int fileNameLength = strlen(fileName);
@@ -444,21 +446,20 @@ void drawGetFileNameWindow(char *fileName)
 		}
 		else if (ch >= 32 && ch < 126 && fileNameLength < 254)
 		{
-			if (fileNameLength >=254)
+			if (fileNameLength >= 254)
 			{
-				char * tmp=calloc(fileNameLength+2,sizeof *tmp);
-				strcpy(tmp,fileName);
-				fileName=tmp;
-
+				char *tmp = calloc(fileNameLength + 2, sizeof *tmp);
+				strcpy(tmp, fileName);
+				fileName = tmp;
 			}
 
 			fileName[fileNameLength++] = (char)ch;
 			fileName[fileNameLength] = '\0';
 		}
 
-		filePathWindow= drawWindow(4, 0, 3, COLS - 1);
+		filePathWindow = drawWindow(4, 0, 3, COLS - 1);
 		mvwprintw(filePathWindow, 1, 1, "%s", fileName);
-		wmove(filePathWindow,1,fileNameLength+1);
+		wmove(filePathWindow, 1, fileNameLength + 1);
 		wrefresh(filePathWindow);
 	}
 }
