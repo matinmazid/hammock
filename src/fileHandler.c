@@ -9,21 +9,46 @@
 
 
 
-// int loadFile(char* fileName, struct requestResults* );
 char* allocateForBase64(char *inputChar);
+struct requestResults readFile(char* );
 
-int loadFile(char* fileName, struct requestResults*  requestResult)
+struct requestResults loadFile(char* fileName)
 {
     struct stat info;
+    struct requestResults rtn={0};
     if (stat(fileName,&info)==0)
     {
-    //    readFile(fileName) ;
+        if (!(S_ISDIR(info.st_mode)|| (S_ISREG(info.st_mode))))
+        {
+            log_error("%s not a readable file or link ",fileName);
+            return rtn;
+        }
+
+        rtn=readFile(fileName);
+        
     }
     else if (errno==ENOENT) // no file create a empty one
     {
-        return 1;
+        log_info("no such file ");
+        
     }
-   return 0; 
+   return rtn; 
+}
+
+struct requestResults readFile(char * filePath)
+{
+    log_info("reading %s", filePath);
+    json_error_t jsonError;
+    json_t* jsonObjectPtr;
+    jsonObjectPtr=   json_load_file(filePath, JSON_DECODE_ANY|JSON_ALLOW_NUL,&jsonError);
+
+    struct requestResults rtn={0};
+    const char * methodValue=json_string_value(json_object_get(jsonObjectPtr,"method"));
+    rtn.method=strdup(methodValue);
+    const char* bodyValue=json_string_value(json_object_get(jsonObjectPtr,"url"));
+    rtn.url=strdup(bodyValue);
+    json_decref(jsonObjectPtr);
+    return rtn;
 }
 
 char * allocateForBase64(char* inputChar)

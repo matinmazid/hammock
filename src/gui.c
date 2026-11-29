@@ -384,11 +384,11 @@ int main(int argc, char *argv[])
 		{
 			activeWindowPtr++;
 		}
-		else if ((ch == CTRL('l')) || (ch == '\n' && ACTIVE_WINDOW == URL))
+		else if (ch == CTRL('l') &&  ACTIVE_WINDOW == URL)
 		{
 			struct requestResults result;
-			loadFile(fileName, &result);
-			windows[URL].content="loading";
+			result=loadFile(fileName );
+			windows[URL].content=result.url;
 		}
 		else if ((ch == CTRL('e')) || (ch == '\n' && ACTIVE_WINDOW == URL))
 		{

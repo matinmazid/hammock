@@ -11,6 +11,6 @@ struct requestResults{
 
 bool saveFile (char *request, char *response,char * method, char* url,char *filePath) ;
 extern char * fileHandleErrorStr;
-extern int loadFile(char* fileName, struct requestResults*  requestResult);
+struct requestResults loadFile(char* fileName);
 
 #endif
