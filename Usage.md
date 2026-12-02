@@ -21,3 +21,6 @@ TODO: document user how to check termcap
 | < ENTER > while the URL bar is active | execute the rest action|
 |< CTRL > c| clears window|
 |< ESC > | toggles menu window|
+|< CTRL > l  while URL is active | loads the last session file saved|
+|<TAB> | cycle through the windows|
+|< UP|DOWN ARROW > in LEFT and RIGHT window| navigate text|

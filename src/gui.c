@@ -60,6 +60,7 @@ char *getArgRequestFile(int argc, char *argv[])
 	return fileName;
 }
 
+// draws box 
 WINDOW *drawWindow(int yStart, int xStart, int numLines, int numCols)
 {
 
@@ -122,6 +123,7 @@ WINDOW *drawChildWindow(int parentPtr)
 		destroy_win(windows[parentPtr].textWindowRef);
 		parent.textWindowRef = NULL;
 	}
+
 	// protect against null pointer
 	if (child == NULL)
 	{
@@ -129,15 +131,13 @@ WINDOW *drawChildWindow(int parentPtr)
 		return NULL;
 	}
 
-	if (windows[parentPtr].content != NULL ||
-		strlen(windows[parentPtr].content) > 0)
+	if (windows[parentPtr].content != NULL || strlen(windows[parentPtr].content) > 0)
 	{
 		wprintw(child, "%s", windows[parentPtr].content);
-		// prefresh(child, 0, 0, windowYPos + 1, windowXPos + 1,
-		// 		 windowYPos + windowsYsize - 2, windowXPos + windowsXsize - 1);
+		log_info("printing to window %s",windows[parentPtr].content );
 	}
 
-	// why does this not get set right
+	// create state to remember
 	windows[parentPtr].padTextRows = windowYPos + numberOfLines;
 	windows[parentPtr].padTextCols = windowXPos + childWidth;
 	windows[parentPtr].padTextTotalLines = numberOfLines;
@@ -147,14 +147,17 @@ WINDOW *drawChildWindow(int parentPtr)
 
 void redrawAllWindows(void)
 {
-	// -- LEFT window
+	//drawWindow = draw box
+	//drawChildWindow = the box that actually gets text
+
+	// -- LEFT window / request body
 	log_debug("active window is %d", ACTIVE_WINDOW);
 	log_debug("draw left window");
 	windows[LEFT].boarderWindowRef = drawWindow(3, 0, LINES - 3, COLS / 2);
 	wnoutrefresh(windows[LEFT].boarderWindowRef);
 	windows[LEFT].textWindowRef = drawChildWindow(LEFT);
 
-	// -- RIGHT window
+	// -- RIGHT window  / response body
 	log_debug("draw right windows");
 	windows[RIGHT].boarderWindowRef = drawWindow(3, COLS / 2, LINES - 3, COLS / 2);
 	wnoutrefresh(windows[RIGHT].boarderWindowRef);
@@ -387,6 +390,8 @@ int main(int argc, char *argv[])
 		else if (ch == CTRL('l') &&  ACTIVE_WINDOW == URL)
 		{
 			struct requestResults result;
+
+			drawGetFileNameWindow(fileName);
 			result=loadFile(fileName );
 			windows[URL].content=result.url;
 		}

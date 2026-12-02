@@ -9,7 +9,9 @@
 
 
 
-char* allocateForBase64(char *inputChar);
+char* encodeForBase64(char *inputChar);
+char* decodeForBase64(char *inputChar);
+
 struct requestResults readFile(char* );
 
 struct requestResults loadFile(char* fileName)
@@ -44,14 +46,23 @@ struct requestResults readFile(char * filePath)
 
     struct requestResults rtn={0};
     const char * methodValue=json_string_value(json_object_get(jsonObjectPtr,"method"));
+    const char* urlValue=json_string_value(json_object_get(jsonObjectPtr,"url"));
+    const char* responseBodyValue=json_string_value(json_object_get(jsonObjectPtr,"response"));
+    const char* requestValue=json_string_value(json_object_get(jsonObjectPtr,"request"));
+
+    rtn.url=strdup(urlValue);
     rtn.method=strdup(methodValue);
-    const char* bodyValue=json_string_value(json_object_get(jsonObjectPtr,"url"));
-    rtn.url=strdup(bodyValue);
+    rtn.response=strdup(responseBodyValue);
+    rtn.request=strdup(requestValue);
+
     json_decref(jsonObjectPtr);
     return rtn;
 }
 
-char * allocateForBase64(char* inputChar)
+char* decodeForBase64(char* inputChar){
+
+}
+char * encodeForBase64(char* inputChar)
 {
     int inputLength=strlen(inputChar);
     unsigned char * allocatedBase64=calloc(4 * ((inputLength+ 2) / 3) + 1,sizeof *inputChar);
@@ -70,8 +81,8 @@ bool saveFile (char *request, char *response, char *method, char * url, char *fi
     // json_error_t error;
     // log_info("response: %s", response);
     log_info("length: %d", (int) strlen(response));
-    char* encodedResponse=allocateForBase64(response);
-    char* encodedRequest=allocateForBase64(request);
+    char* encodedResponse=encodeForBase64(response);
+    char* encodedRequest=encodeForBase64(request);
     log_info("b54 encoded %s",encodedResponse);
 
     json_object_set_new(root, "request", json_string(encodedRequest));

@@ -9,8 +9,8 @@ struct requestResults{
     char* url;
 };
 
-bool saveFile (char *request, char *response,char * method, char* url,char *filePath) ;
 extern char * fileHandleErrorStr;
 struct requestResults loadFile(char* fileName);
+bool saveFile (char *request, char *response,char * method, char* url,char *filePath) ;
 
 #endif
