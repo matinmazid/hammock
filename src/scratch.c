@@ -30,8 +30,19 @@ int calculateRequiredPadHeight(char *content, int childWidth)
 	// }
 	return lengthOfContent ;
 }
-int main(){
 
+#define _XOPEN_SOURCE_EXTENDED 1
+#include <locale.h>
+#include <ncurses.h>
+#include <wchar.h>
+
+int main(void) {
+    setlocale(LC_ALL, "");
+    initscr();
+    addwstr(L"Hello 世界");
+    refresh();
+    getch();
+    endwin();
 	// char* request[]={
 	// 	"https://google.com",
 	// 	"https://yahoo.com",

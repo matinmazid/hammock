@@ -2,13 +2,17 @@
 #include <unistd.h>
 // #include <strings.h>
 #include <string.h>
+#include <locale.h>
 #ifndef __HAMMOCK_GUI_H
 #include "gui.h"
 #endif
 
+
+#include <wchar.h>
+#define _XOPEN_SOURCE_EXTENDED 1
 #include "webClient.h"
 #include <ctype.h>
-#include "menu.h"
+// #include "menu.h"
 #include <errno.h>
 #include "util.h"
 #include "headerMenu.h"
@@ -133,7 +137,9 @@ WINDOW *drawChildWindow(int parentPtr)
 
 	if (windows[parentPtr].content != NULL || strlen(windows[parentPtr].content) > 0)
 	{
-		wprintw(child, "%s", windows[parentPtr].content);
+		// wprintw(child, "%s", windows[parentPtr].content);
+		// waddstr(child,windows[parentPtr].content);
+		waddstr(child,windows[parentPtr].content);
 		log_info("printing to window %s",windows[parentPtr].content );
 	}
 
@@ -270,6 +276,7 @@ int main(int argc, char *argv[])
 
 	// set up logging
 	int ch;
+	setlocale(LC_ALL, "");
 	initscr(); /* start curses mode 		*/
 	raw();
 	noecho();

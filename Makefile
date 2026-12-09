@@ -3,8 +3,8 @@ SANITIZER_FLAGS := -fsanitize=address,undefined -fno-omit-frame-pointer
 SRCDIR := src/
 OBJECTS := objects
 BIN := bin
-CPPFLAGS := $(shell pkg-config --cflags libcurl ncurses jansson openssl) -I/usr/local/opt/llvm/include
-LDLIBS := $(shell pkg-config --libs libcurl ncurses jansson openssl) -lmenu
+CPPFLAGS := $(shell pkg-config --cflags libcurl ncursesw jansson openssl) -I/usr/local/opt/llvm/include
+LDLIBS := $(shell pkg-config --libs libcurl ncursesw jansson openssl) -lmenu
 CC:=$(shell brew --prefix llvm)/bin/clang
 
 ifeq ($(SANITIZE),1)

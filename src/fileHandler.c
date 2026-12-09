@@ -60,7 +60,7 @@ struct requestResults readFile(char * filePath)
 }
 
 char* decodeForBase64(char* inputChar){
-
+    return NULL;
 }
 char * encodeForBase64(char* inputChar)
 {
